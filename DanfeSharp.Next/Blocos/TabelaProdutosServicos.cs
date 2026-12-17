@@ -212,11 +212,13 @@ namespace DanfeSharp.Next.Blocos
                         new[] { Tributo("ICMS", icms ? p.BaseIcms : (double?)null) },
                         new[] { Tributo("IBS / CBS", p.BaseIbsCbs) },
                         new[] { Tributo("IS", p.BaseIs) },
+                        new[] { BaseIsQuantidade(p) },
                         new[] { Tributo("IPI", p.BaseIpi) }),
                     GradeTributos(
                         Tributo("ICMS", icms ? p.AliquotaIcms : (double?)null, "%"), Tributo("CBS", p.AliquotaCbs, "%"),
                         Tributo("IBS UF", p.AliquotaIbsUf, "%"), Tributo("IPI", p.AliquotaIpi, "%"),
-                        Tributo("IBS MUN", p.AliquotaIbsMunicipio, "%"), Tributo("IS", p.AliquotaIs, "%")),
+                        Tributo("IBS MUN", p.AliquotaIbsMunicipio, "%"), Tributo("IS", p.AliquotaIs, "%"),
+                        AliquotaIsEspecifica(p)),
                     GradeTributos(
                         Tributo("ICMS", icms ? p.ValorIcms : (double?)null), Tributo("CBS", p.ValorCbs),
                         Tributo("IBS UF", p.ValorIbsUf), Tributo("IPI", p.ValorIpi),
@@ -225,6 +227,21 @@ namespace DanfeSharp.Next.Blocos
 
                 Tabela.AdicionarLinha(linha);
             }
+        }
+
+        // IS por unidade de medida (NT 2026.010 v1.10, item 4.5): base em quantidade com a unidade e alíquota em R$ por unidade, sem "%".
+        private static String BaseIsQuantidade(ProdutoViewModel p)
+        {
+            if (!p.QuantidadeBaseIs.HasValue) return null;
+            var quantidade = p.QuantidadeBaseIs.Value.ToString("#,##0.####", System.Globalization.CultureInfo.GetCultureInfo("pt-BR"));
+            return $"IS QTD{CelulaRotuloValor.SeparadorRotulo}{quantidade} {p.UnidadeIs}".TrimEnd();
+        }
+
+        private static String AliquotaIsEspecifica(ProdutoViewModel p)
+        {
+            if (!p.AliquotaIsEspecifica.HasValue) return null;
+            var unidade = String.IsNullOrWhiteSpace(p.UnidadeIs) ? "un" : p.UnidadeIs.Trim();
+            return $"IS{CelulaRotuloValor.SeparadorRotulo}R$ {p.AliquotaIsEspecifica.Value.ToString("#,##0.0000", System.Globalization.CultureInfo.GetCultureInfo("pt-BR"))}/{unidade}";
         }
 
         private static String Tributo(String nome, double? valor, String sufixo = null)
@@ -237,12 +254,12 @@ namespace DanfeSharp.Next.Blocos
         /// Sem IBS, CBS e IS no item, a segunda coluna da grade ficaria só com o IPI, deslocado em relação ao ICMS;
         /// nesse caso os dois ficam um abaixo do outro, alinhados como na coluna das bases de cálculo.
         /// </summary>
-        private static String GradeTributos(String icms, String cbs, String ibsUf, String ipi, String ibsMun, String @is)
+        private static String GradeTributos(String icms, String cbs, String ibsUf, String ipi, String ibsMun, String @is, String isEspecifico = null)
         {
-            if (cbs == null && ibsUf == null && ibsMun == null && @is == null)
+            if (cbs == null && ibsUf == null && ibsMun == null && @is == null && isEspecifico == null)
                 return LinhasTributos(new[] { icms }, new[] { ipi });
 
-            return LinhasTributos(new[] { icms, cbs }, new[] { ibsUf, ipi }, new[] { ibsMun, @is });
+            return LinhasTributos(new[] { icms, cbs }, new[] { ibsUf, ipi }, new[] { ibsMun, @is }, new[] { isEspecifico });
         }
 
         /// <summary>

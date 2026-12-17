@@ -207,9 +207,27 @@ namespace DanfeSharp.Next.Modelo
         public double? ValorIs { get; set; }
 
         /// <summary>
+        /// <para>Alíquota específica do Imposto Seletivo, em reais por unidade de medida (NT 2026.010 v1.10, item 4.5)</para>
+        /// <para>Tag pISEspec</para>
+        /// </summary>
+        public double? AliquotaIsEspecifica { get; set; }
+
+        /// <summary>
+        /// <para>Quantidade tributável, base do Imposto Seletivo por unidade de medida</para>
+        /// <para>Tag qTrib (grupo IS)</para>
+        /// </summary>
+        public double? QuantidadeBaseIs { get; set; }
+
+        /// <summary>
+        /// <para>Unidade tributável do Imposto Seletivo por unidade de medida</para>
+        /// <para>Tag uTrib (grupo IS)</para>
+        /// </summary>
+        public string UnidadeIs { get; set; }
+
+        /// <summary>
         /// Verdadeiro quando o item possui informações de IBS, CBS ou IS.
         /// </summary>
-        public bool PossuiIbsCbsIs => !String.IsNullOrWhiteSpace(ClassificacaoTributaria) || BaseIbsCbs.HasValue || ValorIs.HasValue;
+        public bool PossuiIbsCbsIs => !String.IsNullOrWhiteSpace(ClassificacaoTributaria) || BaseIbsCbs.HasValue || ValorIs.HasValue || AliquotaIsEspecifica.HasValue;
 
         #endregion
 

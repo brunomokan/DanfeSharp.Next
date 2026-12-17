@@ -172,6 +172,28 @@ namespace DanfeSharp.Next.Test
         }
 
         [TestMethod]
+        public void v4_ReformaTributaria_ImpostoSeletivoPorUnidade()
+        {
+            var xml = File.ReadAllText(Path.Combine(InputXmlDirectoryPrefix, "v4.00/v4_ReformaTributaria.xml"))
+                .Replace("<pIS>10.0000</pIS>", "<pIS>10.0000</pIS><pISEspec>1.0530</pISEspec><uTrib>L</uTrib><qTrib>19.0000</qTrib>");
+
+            var model = DanfeViewModelCreator.CriarDeStringXml(xml);
+
+            var p3 = model.Produtos[2];
+            Assert.AreEqual(1.053, p3.AliquotaIsEspecifica);
+            Assert.AreEqual(19.0, p3.QuantidadeBaseIs);
+            Assert.AreEqual("L", p3.UnidadeIs);
+            Assert.AreEqual(20.00, p3.ValorIs);
+            Assert.IsNull(model.Produtos[0].AliquotaIsEspecifica);
+
+            using (var danfe = new Danfe(model))
+            {
+                danfe.Gerar();
+                danfe.Salvar(Path.Combine(OutputDirectory, "v4_ReformaTributaria_IsPorUnidade.pdf"));
+            }
+        }
+
+        [TestMethod]
         public void v4_ReformaTributaria_IcmsCompleto() => TestXml("v4.00/v4_ReformaTributaria_IcmsCompleto.xml");
 
         [TestMethod]
