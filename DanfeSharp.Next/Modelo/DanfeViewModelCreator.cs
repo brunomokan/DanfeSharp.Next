@@ -394,7 +394,7 @@ namespace DanfeSharp.Next.Modelo
                     produto.BaseIs = imposto.IS.vBCIS;
                     produto.AliquotaIs = imposto.IS.pIS;
                     produto.ValorIs = imposto.IS.vIS;
-                    produto.AliquotaIsEspecifica = imposto.IS.pISEspec;
+                    produto.AliquotaIsEspecifica = imposto.IS.adRemIS ?? imposto.IS.pISEspec;
                     produto.QuantidadeBaseIs = imposto.IS.qTrib;
                     produto.UnidadeIs = imposto.IS.uTrib;
                 }

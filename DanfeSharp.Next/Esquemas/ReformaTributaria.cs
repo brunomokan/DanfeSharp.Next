@@ -35,7 +35,12 @@ namespace DanfeSharp.Next.Esquemas.NFe
         public double? pIS { get; set; }
 
         /// <summary>
-        /// Alíquota específica por unidade de medida apropriada
+        /// Alíquota específica por unidade de medida apropriada - UB07 (NT 2025.002)
+        /// </summary>
+        public double? adRemIS { get; set; }
+
+        /// <summary>
+        /// Nome anterior do UB07, que ainda aparece nas regras de validação da NT; lido só quando o XML não traz o adRemIS
         /// </summary>
         public double? pISEspec { get; set; }
 

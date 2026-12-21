@@ -175,7 +175,7 @@ namespace DanfeSharp.Next.Test
         public void v4_ReformaTributaria_ImpostoSeletivoPorUnidade()
         {
             var xml = File.ReadAllText(Path.Combine(InputXmlDirectoryPrefix, "v4.00/v4_ReformaTributaria.xml"))
-                .Replace("<pIS>10.0000</pIS>", "<pIS>10.0000</pIS><pISEspec>1.0530</pISEspec><uTrib>L</uTrib><qTrib>19.0000</qTrib>");
+                .Replace("<pIS>10.0000</pIS>", "<pIS>10.0000</pIS><adRemIS>1.0530</adRemIS><uTrib>L</uTrib><qTrib>19.0000</qTrib>");
 
             var model = DanfeViewModelCreator.CriarDeStringXml(xml);
 
@@ -191,6 +191,45 @@ namespace DanfeSharp.Next.Test
                 danfe.Gerar();
                 danfe.Salvar(Path.Combine(OutputDirectory, "v4_ReformaTributaria_IsPorUnidade.pdf"));
             }
+        }
+
+        [TestMethod]
+        public void v4_ReformaTributaria_ImpostoSeletivoPorUnidade_NomeAnteriorPISEspec()
+        {
+            var xml = File.ReadAllText(Path.Combine(InputXmlDirectoryPrefix, "v4.00/v4_ReformaTributaria.xml"))
+                .Replace("<pIS>10.0000</pIS>", "<pIS>10.0000</pIS><pISEspec>1.0530</pISEspec><uTrib>L</uTrib><qTrib>19.0000</qTrib>");
+
+            var p3 = DanfeViewModelCreator.CriarDeStringXml(xml).Produtos[2];
+
+            Assert.AreEqual(1.053, p3.AliquotaIsEspecifica);
+        }
+
+        [TestMethod]
+        public void v4_ReformaTributaria_ImpostoSeletivoPorUnidade_AdRemISPrevaleceSobrePISEspec()
+        {
+            var xml = File.ReadAllText(Path.Combine(InputXmlDirectoryPrefix, "v4.00/v4_ReformaTributaria.xml"))
+                .Replace("<pIS>10.0000</pIS>", "<pIS>10.0000</pIS><adRemIS>1.0530</adRemIS><pISEspec>9.9999</pISEspec><uTrib>L</uTrib><qTrib>19.0000</qTrib>");
+
+            var p3 = DanfeViewModelCreator.CriarDeStringXml(xml).Produtos[2];
+
+            Assert.AreEqual(1.053, p3.AliquotaIsEspecifica);
+        }
+
+        [TestMethod]
+        public void v4_ReformaTributaria_ImpostoSeletivoSoPorUnidade_BaseEAliquotaPercentualZeradas()
+        {
+            var xml = File.ReadAllText(Path.Combine(InputXmlDirectoryPrefix, "v4.00/v4_ReformaTributaria.xml"))
+                .Replace("<vBCIS>200.00</vBCIS>", "<vBCIS>0.00</vBCIS>")
+                .Replace("<pIS>10.0000</pIS>", "<pIS>0.0000</pIS><adRemIS>1.0530</adRemIS><uTrib>L</uTrib><qTrib>100.0000</qTrib>")
+                .Replace("<vIS>20.00</vIS>", "<vIS>105.30</vIS>");
+
+            var p3 = DanfeViewModelCreator.CriarDeStringXml(xml).Produtos[2];
+
+            Assert.AreEqual(1.053, p3.AliquotaIsEspecifica);
+            Assert.AreEqual(100.0, p3.QuantidadeBaseIs);
+            Assert.AreEqual(105.30, p3.ValorIs);
+            Assert.AreEqual(0.0, p3.BaseIs);
+            Assert.AreEqual(0.0, p3.AliquotaIs);
         }
 
         [TestMethod]

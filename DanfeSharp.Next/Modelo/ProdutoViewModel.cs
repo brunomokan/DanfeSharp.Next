@@ -208,7 +208,7 @@ namespace DanfeSharp.Next.Modelo
 
         /// <summary>
         /// <para>Alíquota específica do Imposto Seletivo, em reais por unidade de medida (NT 2026.010 v1.10, item 4.5)</para>
-        /// <para>Tag pISEspec</para>
+        /// <para>Tag adRemIS - UB07 (ou pISEspec, nome anterior, quando o XML não traz o adRemIS)</para>
         /// </summary>
         public double? AliquotaIsEspecifica { get; set; }
 
